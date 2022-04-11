@@ -1,7 +1,7 @@
 /** Copyright (c) All rights reserved.
 *
 * File:		tcp_s
-* Versionё╨	1.0
+* VersionО©╫О©╫	1.0
 * Author:	Fan tao tao
 * Email:	359547629@qq.com
 * Date:		2022/03/14
@@ -203,7 +203,7 @@ __global_nowait_io_tmo_cb(evutil_socket_t fd, short event, void *arg)
 	if (nd_queue_is_empty(&g_global->nowait_io_que))
 		return;
 
-	/// copy, ╥юж╧╠ИюЗ╧ЩЁлжп╠╩╥╢╦╢лМ╪с
+	/// copy, О©╫О©╫ж╧О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫п╠О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫
 	nd_queue_init(&que);
 	nd_queue_copy(&g_global->nowait_io_que, &que);
 	nd_queue_clear(&g_global->nowait_io_que);
@@ -368,7 +368,7 @@ __conn_do_write(conn_t *c)
 	default:
 	{
 		packet_recycle(c->wr_pkt);
-		/// ж╠╫с╤аё╛хТ╡╩©и╤атРтыв╒╡А╤айб╪Ч
+		/// ж╠О©╫с╤О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫и╤О©╫О©╫О©╫О©╫О©╫в╒О©╫О©╫О©╫О©╫б╪О©╫
 		conn_add_nowait_read(c);
 	}
 	break;
@@ -528,7 +528,7 @@ conn_process_packet(conn_t *c, packet_t *pkt)
 			hd_cdr_write(&h, c->wr_pkt->buf);
 			memcpy(c->wr_pkt->buf + HEAD_LEN, pkt->buf + HEAD_LEN, h.len - HEAD_LEN);
 			c->wr_pkt->wr_pos = h.len;
-			/// ж╠╫сп╢ё╛хТ╡╩©ип╢тРтыв╒╡Ап╢йб╪Ч
+			/// ж╠О©╫О©╫п╢О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫п╢О©╫О©╫О©╫О©╫в╒О©╫О©╫п╢О©╫б╪О©╫
 			conn_add_nowait_write(c);
 		}
 		break;
@@ -556,17 +556,17 @@ conn_process_packet(conn_t *c, packet_t *pkt)
 			}
 
 			hd_cdr_write(&h, c->wr_pkt->buf);
-			/// иЗЁию╛╩ЬйЩ╬щ╪╢©и
+			/// О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫щ╪О©╫О©╫О©╫
 			c->wr_pkt->wr_pos = h.len;
 
-			/// ж╠╫сп╢ё╛хТ╡╩©ип╢тРтыв╒╡Ап╢йб╪Ч
+			/// ж╠О©╫О©╫п╢О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫п╢О©╫О©╫О©╫О©╫в╒О©╫О©╫п╢О©╫б╪О©╫
 			conn_add_nowait_write(c);
 		}
 		break;
 	case HD_CMD_SHOT:
 		{
-			/// shot дёй╫ж╩╤а╡╩п╢
-			/// ж╠╫с╤аё╛хТ╡╩©и╤атРтыв╒╡А╤айб╪Ч
+			/// shot дёй╫ж╩О©╫О©╫О©╫О©╫п╢
+			/// ж╠О©╫с╤О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫и╤О©╫О©╫О©╫О©╫О©╫в╒О©╫О©╫О©╫О©╫б╪О©╫
 			conn_add_nowait_read(c);
 		}
 		break;
