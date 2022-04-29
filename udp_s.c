@@ -93,7 +93,7 @@ main(int argc, char **argv)
 			my_rate_to_str(bw, srate);
 			srate[sizeof(srate) - 1] = 0;
 			printf("%s, recv %llupps, len(ETH frame)=%d, rate=%s\r\n", tmstr, cnt, 
-				err + 8 + 24 + 14 + 4, // UDP + IP + ETH head + ETH tail
+				err,
 				srate);
 
 			cnt = 0;

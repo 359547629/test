@@ -132,8 +132,8 @@ int main(int argc, char **argv)
 			tmstr[sizeof(tmstr) - 1] = 0;
 			my_rate_to_str(bw, srate);
 			srate[sizeof(srate) - 1] = 0;
-			printf("%s, send %llupps, len(ETH frame)=%d, rate=%s\r\n", tmstr, cnt,
-				   nsend + 8 + 24 + 14 + 4, // UDP + IP + ETH head + ETH tail
+			printf("%s, send %llupps, len=%d, rate=%s\r\n", tmstr, cnt,
+				   nsend,
 				   srate);
 
 			cnt = 0;

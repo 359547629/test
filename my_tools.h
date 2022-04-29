@@ -3,6 +3,9 @@
 
 #include "nd_core.h"
 
+/// IP + ETH head + ETH tail
+#define MY_IP_ETH_HDR_LEN   (24 + 14 + 4) 
+
 #ifdef __cplusplus
 extern "C" {
 #endif
