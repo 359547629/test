@@ -1,7 +1,7 @@
 /** Copyright (c) All rights reserved.
 *
 * File:		tcp_c
-* Version£º	1.0
+* Versionï¿½ï¿½	1.0
 * Author:	Fan tao tao
 * Email:	359547629@qq.com
 * Date:		2022/03/15
@@ -36,7 +36,7 @@ typedef struct
 {
 	int listen_port;
 	int tmo;
-	/// ping¼ä¸ôÊ±¼ä
+	/// pingï¿½ï¿½ï¿½Ê±ï¿½ï¿½
 	int ping_interval_tm;
 	int data_len;
 	int ack_len;
@@ -75,7 +75,7 @@ typedef struct
 		struct event        *ev_wr;
 		xqc_engine_t        *engine;
 		struct event        *ev_engine;
-		/// Èô@use_one_channel=1, 
+		/// ï¿½ï¿½@use_one_channel=1, 
 		my_channel_t *ch;
 		struct {
 			xqc_cong_ctrl_callback_t cong_ctrl;
@@ -144,7 +144,7 @@ now_ts()
 }
 
 static int
-global_init_xuqic();
+global_init_quic();
 
 static void
 __conn_ping_tmo_cb(evutil_socket_t fd, short event, void *arg);
@@ -258,8 +258,8 @@ global_init()
 		event_add(g_global->tick_tm_ev, &t);
 	}
 
-	if (0 != global_init_xuqic()) {
-		printf("global_init_xuqic() error\n");
+	if (0 != global_init_quic()) {
+		printf("global_init_quic() error\n");
 		return -1;
 	}
 
@@ -323,7 +323,7 @@ err:
 	return -1;
 }
 static int
-global_init_xuqic()
+global_init_quic()
 {
 	g_global->xquic.fd = __create_socket();
 	if (-1 == g_global->xquic.fd)
@@ -425,7 +425,7 @@ __global_nowait_io_tmo_cb(evutil_socket_t fd, short event, void *arg)
 	if (nd_queue_is_empty(&g_global->nowait_io_que))
 		return;
 
-	/// copy, ·ÀÖ¹±éÀú¹ý³ÌÖÐ±»·´¸´Ìí¼Ó
+	/// copy, ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	nd_queue_init(&que);
 	nd_queue_copy(&g_global->nowait_io_que, &que);
 	nd_queue_clear(&g_global->nowait_io_que);
@@ -531,14 +531,14 @@ conn_free(conn_t *c)
 static int
 conn_add_wait_read(conn_t *c)
 {
-	/// xquicÓÐÁíÍâµÄÊÂ¼þÍ¨Öª»úÖÆ
+	/// xquicï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Í¨Öªï¿½ï¿½ï¿½ï¿½
 	return 0;
 }
 
 static int
 conn_add_wait_write(conn_t *c)
 {
-	/// xquicÓÐÁíÍâµÄÊÂ¼þÍ¨Öª»úÖÆ
+	/// xquicï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Í¨Öªï¿½ï¿½ï¿½ï¿½
 	return 0;
 }
 
@@ -573,9 +573,9 @@ conn_do_nowait_io(conn_t *c)
 
 	if (c->nowait_close) {
 		c->nowait_close = 0;
-		/// Í¨¹ýxqc_stream_closeÀ´´¥·¢
+		/// Í¨ï¿½ï¿½xqc_stream_closeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		xqc_stream_close(c->stream);
-		/// ¹Ø±Õch
+		/// ï¿½Ø±ï¿½ch
 		if (!g_global->xquic.cfg.use_one_channel && c->ch && !c->chnannel_closed) {
 			c->chnannel_closed = 1;
 			channel_close(c->ch);
@@ -709,7 +709,7 @@ __conn_do_write(conn_t *c, int chk)
 	case HD_CMD_QUERY:
 	default:
 		{	
-			/// Ö±½Ó¶Á£¬Èô²»¿É¶ÁÔòÔÙ×¢²á¶ÁÊÂ¼þ
+			/// Ö±ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¶ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
 			conn_add_nowait_read(c);
 		}
 		break;
@@ -829,7 +829,7 @@ conn_process_packet(conn_t *c, packet_t *pkt)
 	case HD_CMD_QUERY:
 	default:
 	{	
-		/// Ö±½Ó¶Á£¬Èô²»¿É¶ÁÔòÔÙ×¢²á¶ÁÊÂ¼þ
+		/// Ö±ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¶ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
 		conn_send_cmd(c);
 	}
 	break;
@@ -957,7 +957,7 @@ do_connect(struct event_base *base)
 	if (!c) {
 		if (!g_global->xquic.cfg.use_one_channel &&
 			ch) {
-			/// chÒ»µ©´´½¨³É¹¦£¬ÔòÍ³Ò»Í¨¹ýchannel_close¹Ø±Õ
+			/// chÒ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½Í³Ò»Í¨ï¿½ï¿½channel_closeï¿½Ø±ï¿½
 			channel_close(ch);
 		}
 		return -1;

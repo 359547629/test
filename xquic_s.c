@@ -1,7 +1,7 @@
 /** Copyright (c) All rights reserved.
 *
 * File:		xquic_s
-* Version£º	1.0
+* Versionï¿½ï¿½	1.0
 * Author:	Fan tao tao
 * Email:	359547629@qq.com
 * Date:		2022/03/14
@@ -109,7 +109,7 @@ now_ts()
 }
 
 static int
-global_init_xuqic();
+global_init_quic();
 
 static void
 __conn_do_write(conn_t *c);
@@ -211,8 +211,8 @@ global_init()
 		event_add(g_global->tick_tm_ev, &t);
 	}
 
-	if (0 != global_init_xuqic()) {
-		printf("global_init_xuqic() error\n");
+	if (0 != global_init_quic()) {
+		printf("global_init_quic() error\n");
 		return -1;
 	}
 
@@ -220,7 +220,7 @@ global_init()
 }
 
 static int
-global_init_xuqic()
+global_init_quic()
 {
 	/// init xquic config
 	g_global->xquic.cfg.pacing_on = 1;
@@ -358,7 +358,7 @@ __global_nowait_io_tmo_cb(evutil_socket_t fd, short event, void *arg)
 	if (nd_queue_is_empty(&g_global->nowait_io_que))
 		return;
 
-	/// copy, ·ÀÖ¹±éÀú¹ý³ÌÖÐ±»·´¸´Ìí¼Ó
+	/// copy, ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	nd_queue_init(&que);
 	nd_queue_copy(&g_global->nowait_io_que, &que);
 	nd_queue_clear(&g_global->nowait_io_que);
@@ -407,14 +407,14 @@ conn_free(conn_t *c)
 static int
 conn_add_wait_read(conn_t *c)
 {
-	/// xquicÓÐÁíÍâµÄÊÂ¼þÍ¨Öª»úÖÆ
+	/// xquicï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Í¨Öªï¿½ï¿½ï¿½ï¿½
 	return 0;
 }
 
 static int
 conn_add_wait_write(conn_t *c)
 {
-	/// xquicÓÐÁíÍâµÄÊÂ¼þÍ¨Öª»úÖÆ
+	/// xquicï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Í¨Öªï¿½ï¿½ï¿½ï¿½
 	return 0;
 }
 
@@ -437,7 +437,7 @@ conn_add_nowait_write(conn_t *c)
 static int
 conn_add_nowait_close(conn_t *c)
 {
-	/// ÉèÖÃ´íÎó±êÖ¾
+	/// ï¿½ï¿½ï¿½Ã´ï¿½ï¿½ï¿½ï¿½Ö¾
 	c->error = 1;
 
 	global_insert_nowait_q(c);
@@ -452,7 +452,7 @@ conn_do_nowait_io(conn_t *c)
 
 	if (c->nowait_close) {
 		c->nowait_close = 0;
-		/// Í¨¹ýxqc_stream_closeÀ´´¥·¢
+		/// Í¨ï¿½ï¿½xqc_stream_closeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		xqc_stream_close(c->stream);
 		return;
 	}
@@ -513,7 +513,7 @@ __conn_do_write(conn_t *c)
 	default:
 	{
 		packet_recycle(c->wr_pkt);
-		/// Ö±½Ó¶Á£¬Èô²»¿É¶ÁÔòÔÙ×¢²á¶ÁÊÂ¼þ
+		/// Ö±ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¶ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
 		conn_add_nowait_read(c);
 	}
 	break;
@@ -643,7 +643,7 @@ conn_process_packet(conn_t *c, packet_t *pkt)
 			hd_cdr_write(&h, c->wr_pkt->buf);
 			memcpy(c->wr_pkt->buf + HEAD_LEN, pkt->buf + HEAD_LEN, h.len - HEAD_LEN);
 			c->wr_pkt->wr_pos = h.len;
-			/// Ö±½ÓÐ´£¬Èô²»¿ÉÐ´ÔòÔÙ×¢²áÐ´ÊÂ¼þ
+			/// Ö±ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½Ð´ï¿½Â¼ï¿½
 			conn_add_nowait_write(c);
 		}
 		break;
@@ -671,17 +671,17 @@ conn_process_packet(conn_t *c, packet_t *pkt)
 			}
 
 			hd_cdr_write(&h, c->wr_pkt->buf);
-			/// Éú³ÉÀ¬»øÊý¾Ý¼´¿É
+			/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¼ï¿½ï¿½ï¿½
 			c->wr_pkt->wr_pos = h.len;
 
-			/// Ö±½ÓÐ´£¬Èô²»¿ÉÐ´ÔòÔÙ×¢²áÐ´ÊÂ¼þ
+			/// Ö±ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½Ð´ï¿½Â¼ï¿½
 			conn_add_nowait_write(c);
 		}
 		break;
 	case HD_CMD_SHOT:
 		{
-			/// shot Ä£Ê½Ö»¶Á²»Ð´
-			/// Ö±½Ó¶Á£¬Èô²»¿É¶ÁÔòÔÙ×¢²á¶ÁÊÂ¼þ
+			/// shot Ä£Ê½Ö»ï¿½ï¿½ï¿½ï¿½Ð´
+			/// Ö±ï¿½Ó¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¶ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
 			conn_add_nowait_read(c);
 		}
 		break;
@@ -1071,7 +1071,7 @@ parse_arg(config_t *cfg, int argc, char **argv)
 	cfg->tmo = 30*1000;
 	cfg->listen_port = 0;
 
-	/// Ä¬ÈÏbbr
+	/// Ä¬ï¿½ï¿½bbr
 	g_global->xquic.cfg.cong_ctrl = xqc_bbr_cb;
 	g_global->xquic.cfg.cong_flags = 0;
 	g_global->xquic.cfg.init_cwnd = 32;
