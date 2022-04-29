@@ -20,20 +20,35 @@ set(
     "my_tools.c"
 )
 
+if (WIN32)
+	set(COMMON_SOURCES ${COMMON_SOURCES} getopt.c)
+	MESSAGE( STATUS "COMMON_SOURCES = ${COMMON_SOURCES}\n")
+endif()
 
 link_directories( /usr/local/lib )
 
 add_executable(tcp_s tcp_s.c ${ND_CORE_SOURCES} ${COMMON_SOURCES})
 add_executable(tcp_c tcp_c.c ${ND_CORE_SOURCES} ${COMMON_SOURCES})
+add_executable(udp_c udp_c.c ${ND_CORE_SOURCES} ${COMMON_SOURCES})
+add_executable(udp_s udp_s.c ${ND_CORE_SOURCES} ${COMMON_SOURCES})
 
-target_link_libraries(tcp_s pthread event)
-target_link_libraries(tcp_c pthread event)
+if (WIN32)
+	target_link_libraries(tcp_s event)
+	target_link_libraries(tcp_c event)
+else()
+	target_link_libraries(tcp_s pthread event)
+	target_link_libraries(tcp_c pthread event)
+	target_link_libraries(udp_c pthread)
+	target_link_libraries(udp_s pthread)
+endif()
+
+
 
 
 # build xquic_s, xquic_c
 if(BUILD_XQUIC_TEST)
 
-#ÉèÖÃÔ¤±àÒëºê,¿ªÆôbbr2
+#ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½,ï¿½ï¿½ï¿½ï¿½bbr2
 ADD_DEFINITIONS(-DXQC_ENABLE_BBR2=1)
 
 	if(NOT XQUIC_PATH)

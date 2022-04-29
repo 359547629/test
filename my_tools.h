@@ -30,6 +30,9 @@ my_parser_bytes_str(const char *str);
 int
 my_parser_usec_str(const char *str);
 
+void 
+my_rate_to_str(nd_uint64_t rate, char *buf);
+
 #ifdef __cplusplus
 }
 #endif

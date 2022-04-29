@@ -280,3 +280,14 @@ my_parser_usec_str(const char *str)
 
 	return r;
 }
+
+void 
+my_rate_to_str(nd_uint64_t rate, char *buf)
+{
+	if (rate < 1000)
+		sprintf(buf, "%lluB", rate);
+	else if (rate < 1000000)
+		sprintf(buf, "%.2fKB", rate / 1024.0f);
+	else
+		sprintf(buf, "%.2fMB", rate / (1024 * 1024.0f));
+}

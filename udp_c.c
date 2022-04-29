@@ -1,0 +1,121 @@
+#include "my_tools.h"
+
+#ifdef __ND_WIN32__
+#include "getopt.h"
+#endif
+
+typedef struct 
+{
+    struct sockaddr_in svr_addr;
+    int ping_data_len;
+}global_t;
+
+global_t g_global;
+
+static void
+print_arg()
+{
+	static const char* str = "udp_c [option]:\n"
+		"     -a: server ip:port\n"
+		"     -d: ping data length (b: bytes, k: KB, m: MB)\n"
+		"     -h: help\n"
+		"eg: udp_c -a 127.0.0.1:6000 -d 128\n"
+		;
+	printf("%s", str);
+}
+
+static int
+parse_arg(int argc, char **argv)
+{
+	int saddr_valid = 0;
+	int opt;
+
+	while ((opt = getopt(argc, argv, "a:d:h")) != -1) {
+		switch (opt) {
+		case 'a':
+			printf("-a, server addr = %s\n", optarg);
+			if (0 != my_parser_addr_str(optarg, (struct sockaddr*)&g_global.svr_addr, 0)) {
+				printf("-a, invalid server addr\n");
+				return -1;
+			}
+            saddr_valid = 1;
+			break;
+		case 'd':
+			{
+				g_global.ping_data_len = my_parser_bytes_str(optarg);
+				printf("-d, data_len = %d\n", g_global.ping_data_len);
+			}
+			break;
+		case 'h':
+			print_arg();
+			break;
+		}
+	}
+	if (!saddr_valid) {
+		printf("unset -a\n");
+		return -1;
+	}
+	if (g_global.ping_data_len == 0) {
+		printf("unset -d\n");
+		return -1;
+	}
+
+	return 0;
+}
+
+int
+main(int argc, char **argv)
+{
+#ifdef __ND_WIN32__
+	WSADATA wd;
+	WSAStartup(MAKEWORD(2, 2), &wd);
+#endif
+
+    if (0 != parse_arg(argc, argv))
+        return -1;
+
+    int s = socket(AF_INET, SOCK_DGRAM, 0);
+	if (s == -1) return -1;
+
+    struct timeval tv;
+	tv.tv_sec = 0;
+	tv.tv_usec = 1000 * 1000;
+	setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, (char *)&tv, sizeof(struct timeval));
+
+	char buf[2048]; char tmstr[128]; char srate[64];
+	nd_uint64_t cnt = 0;
+	nd_uint64_t begin_tm = nd_get_ms();
+	nd_uint64_t bw = 0;
+	int nsend = nd_min(g_global.ping_data_len, (int)sizeof(buf) - 1);
+
+	while (1) {
+		socklen_t na;
+		na = sizeof(g_global.svr_addr);
+		int err = sendto(s, buf, nsend, 0, (struct sockaddr *)&g_global.svr_addr, na);
+		if (err > 0) {
+			cnt++;
+			bw += err;
+		}
+
+		nd_uint64_t curr = nd_get_ms();
+		if (curr - begin_tm >= 1000) {
+			begin_tm = curr;
+			nd_get_time_str(tmstr, sizeof(tmstr) - 1);
+			tmstr[sizeof(tmstr) - 1] = 0;
+			my_rate_to_str(bw, srate);
+			srate[sizeof(srate) - 1] = 0;
+			printf("%s, send %llupps, len(ETH frame)=%d, rate=%s\r\n", tmstr, cnt, 
+				nsend + 8 + 24 + 14 + 4, // UDP + IP + ETH head + ETH tail
+				srate);
+
+			cnt = 0;
+			bw = 0;
+		}
+	}
+
+#ifdef __ND_WIN32__
+	WSACleanup();
+#endif
+
+    return 0;
+}
