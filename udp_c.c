@@ -9,7 +9,10 @@ typedef struct
 	struct sockaddr_in svr_addr;
 	struct sockaddr_in loc_addr;
 	int ping_data_len;
+	char bind_dev[32];
+	int bind_dev_len;
 	unsigned int loc_addr_set : 1;
+	unsigned int bind_dev_set : 1;
 } global_t;
 
 global_t g_global;
@@ -21,6 +24,7 @@ print_arg()
 							 "     -a: server ip:port\n"
 							 "     -l: local addr ip:port\n"
 							 "     -d: ping data length (b: bytes, k: KB, m: MB)\n"
+							 "     -D: bind NIC device\n"
 							 "     -h: help\n"
 							 "eg: udp_c -a 127.0.0.1:6000 -d 128\n";
 	printf("%s", str);
@@ -32,7 +36,7 @@ parse_arg(int argc, char **argv)
 	int saddr_valid = 0;
 	int opt;
 
-	while ((opt = getopt(argc, argv, "a:d:h")) != -1)
+	while ((opt = getopt(argc, argv, "a:d:l:D:h")) != -1)
 	{
 		switch (opt)
 		{
@@ -54,12 +58,18 @@ parse_arg(int argc, char **argv)
 			}
 			g_global.loc_addr_set = 1;
 			break;
+		case 'D':
+			printf("-D, bind NIC device = %s\n", optarg);
+			g_global.bind_dev_len = strlen(optarg);
+			strcpy(g_global.bind_dev, optarg);
+			g_global.bind_dev_set = 1;
+			break;
 		case 'd':
-		{
-			g_global.ping_data_len = my_parser_bytes_str(optarg);
-			printf("-d, data_len = %d\n", g_global.ping_data_len);
-		}
-		break;
+			{
+				g_global.ping_data_len = my_parser_bytes_str(optarg);
+				printf("-d, data_len = %d\n", g_global.ping_data_len);
+			}
+			break;
 		case 'h':
 			print_arg();
 			break;
@@ -95,10 +105,21 @@ int main(int argc, char **argv)
 
 	if (g_global.loc_addr_set){
 		if (0 != bind(s, (struct sockaddr *)&g_global.loc_addr, sizeof(g_global.loc_addr))){
-			printf("bind err: %d\r\n", nd_get_socket_err_no());
+			printf("bind addr err: %d\r\n", nd_get_socket_err_no());
 			return -1;
 		}
 	}
+
+#ifndef __ND_WIN32__
+	if (g_global.bind_dev_set){
+		struct ifreq nif = {0};
+		strcpy(nif.ifr_name, g_global.bind_dev);
+		if (setsockopt(s, SOL_SOCKET, SO_BINDTODEVICE, (char *)&nif, sizeof(nif)) < 0){
+			printf("SO_BINDTODEVICE err: %d\r\n", nd_get_socket_err_no());
+			return -1;
+		}
+	}
+#endif
 
 	struct timeval tv;
 	tv.tv_sec = 0;
